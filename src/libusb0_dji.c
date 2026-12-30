@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+/* Derived from bridge/shim.c of https://github.com/zoladkow/dji-linux-assistant (GPLv3), changed December 2026. */
 /*
  * Replacement for the libusb0_dji.dll of DJI Assistant 2. The original needs a Windows kernel driver;
  * this one passes the usb_* calls to dji-usb-bridge. It has only the functions that the app uses.

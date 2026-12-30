@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+/* Derived from bridge/djibridged.c of https://github.com/zoladkow/dji-linux-assistant (GPLv3), changed December 2026. */
 /*
  * dji-usb-bridge: gives libusb0_dji.dll (DJI Assistant 2 in Wine) access to the device through libusb.
  *

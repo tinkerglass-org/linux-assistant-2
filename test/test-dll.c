@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+/* Derived from bridge/shimtest.c of https://github.com/zoladkow/dji-linux-assistant (GPLv3), changed December 2026. */
 /* Calls libusb0_dji.dll as DJI Assistant 2 does. Run it with `make test`. */
 #include <windows.h>
 #include <stdio.h>

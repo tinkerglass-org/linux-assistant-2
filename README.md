@@ -2,7 +2,8 @@
 
 Runs DJI Assistant 2 (Consumer Drones Series) in Wine and connects it to goggles on USB. No root and no Windows needed.
 
-This is not a DJI product. DJI Assistant 2 itself is not included: download the Windows installer from DJI's website.
+This is an independent project, not made, endorsed or supported by DJI. "DJI" and "DJI Assistant 2" are trademarks of their owner
+and only say what it works with. No DJI software or firmware is included: download the Windows installer from DJI's website.
 
 ## Status
 
@@ -13,9 +14,6 @@ This is not a DJI product. DJI Assistant 2 itself is not included: download the 
 | Versions from the firmware folder | tested up to the start of the transfer, with imitated N3 and Goggles 3 |
 | Unplugging, restarting the goggles | tested with an imitated device |
 | Other devices | not tested. Devices that connect as a serial port will not be found |
-
-The USB bridge is based on the one by [zoladkow](https://github.com/zoladkow), with which a Goggles N3 exported its log (3.5 GB)
-and was updated twice (01.00.0900 to 1000 to 1100). The version here has not done either yet.
 
 **A firmware update is at your own risk.** Upgrade, Refresh and Downgrade in the app all write to the device.
 
@@ -69,13 +67,13 @@ that folder.
 
 The app downloads the firmware itself and offers the versions that DJI's server lists for the device, older ones included.
 
-To install a version that DJI no longer lists, put its package into a folder `firmware` next to `dji-assistant.sh` and start the
-app. For a device with packages there, the app shows only those, and needs no internet for them. Without packages it shows DJI's
-versions again.
+To install a version that DJI no longer lists, put its package into the folder `firmware` and start the app. For a device with
+packages there, the app shows only those, and needs no internet for them. Without packages it shows DJI's versions again.
 
-- A package is DJI's own `V01.00.0112_zv300_dji_system.bin` (N3; `zv902` is the Goggles 3): a tar archive with `zv300.cfg.sig`
-  and the files named in it. None are included here.
-- Packages are unpacked into the Wine folder, so they take their size (200 to 300 MB) twice.
+- A package is DJI's own `V01.00.0112_zv300_dji_system.bin` (N3): a tar archive with `zv300.cfg.sig` and the files named in it.
+  None are included here.
+- Other product codes: `zv902` Goggles 3, `wm1695` O3 Air Unit, `za530` O4 Air Unit, `za5305` O4 Air Unit Pro.
+- Packages are unpacked into the Wine folder, so they take their size (150 to 300 MB) twice.
 - Nothing is bypassed: the app checks DJI's signature and the checksums, and the device decides whether it accepts an older version.
 - The app keeps every download in `DJIEngine/DJIData/firm_cache` in its folder and does not use it again. You can delete the files there.
 
@@ -115,7 +113,11 @@ one that passes the calls to a program on Linux. The original stays next to it a
 ## Credits
 
 [zoladkow](https://github.com/zoladkow) wrote the original USB bridge and DLL, worked out how the app uses the USB driver, and
-tested log export and updates on a Goggles N3.
+tested log export and updates on a Goggles N3. Published as [dji-linux-assistant](https://github.com/zoladkow/dji-linux-assistant)
+(GPLv3), which uses Bottles instead of the system's Wine.
+
+`src/bridge.c`, `src/libusb0_dji.c`, `src/protocol.h`, `src/usb_abi.h` and `test/test-dll.c` are derived from it and were rewritten in
+December 2026: other names and structure, an access token, a free port, starting and ending with the app.
 
 ## License
 

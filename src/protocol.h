@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+/* Derived from bridge/proto.h of https://github.com/zoladkow/dji-linux-assistant (GPLv3), changed December 2026. */
 /*
  * What libusb0_dji.dll (in Wine) and dji-usb-bridge (on Linux) say to each other over 127.0.0.1.
  * Little endian. The bridge hands port and token to the program it starts, in the environment.

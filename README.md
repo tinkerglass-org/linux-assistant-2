@@ -10,7 +10,7 @@ and only say what it works with. No DJI software or firmware is included: downlo
 | | |
 |---|---|
 | DJI Assistant 2 | 2.1.43 |
-| Goggles N3 | detected |
+| Goggles N3 | detected, updated to 01.00.1500 from DJI's server |
 | Versions from the firmware folder | tested up to the start of the transfer, with imitated N3 and Goggles 3 |
 | Unplugging, restarting the goggles | tested with an imitated device |
 | Other devices | not tested. Devices that connect as a serial port will not be found |
@@ -80,7 +80,7 @@ packages there, the app shows only those, and needs no internet for them. Withou
 ### Network address
 
 The goggles also appear as a network interface. In zoladkow's updates of the N3 the firmware went over the USB bridge, not over
-this network, so no address should be needed. But the computer did have one (192.168.60.1/24) at the time, so an update without it
+this network, so no address should be needed. But the computer had one (192.168.60.1/24) in those updates, so an update without it
 is untested. To be on the safe side, zoladkow's udev rule sets it on every connection, also when the goggles restart during an
 update. Save it as `/etc/udev/rules.d/71-dji-network.rules` (`2ca3:0020` is the N3):
 

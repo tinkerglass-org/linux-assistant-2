@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /*
  * An imitated device for tests: five interfaces that send back what they get. Written data that starts
  * with STALL is never taken, UNPLUG removes the device for two seconds, MOVE changes its address.

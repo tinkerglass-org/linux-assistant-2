@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-only
 # DJI Assistant 2 on Linux, in a Wine prefix of its own. See README.md.
 set -euo pipefail
 

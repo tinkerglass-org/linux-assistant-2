@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /*
  * Replacement for the libusb0_dji.dll of DJI Assistant 2. The original needs a Windows kernel driver;
  * this one passes the usb_* calls to dji-usb-bridge. It has only the functions that the app uses.

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /* Calls libusb0_dji.dll as DJI Assistant 2 does. Run it with `make test`. */
 #include <windows.h>
 #include <stdio.h>

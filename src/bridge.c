@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /*
  * dji-usb-bridge: gives libusb0_dji.dll (DJI Assistant 2 in Wine) access to the device through libusb.
  *

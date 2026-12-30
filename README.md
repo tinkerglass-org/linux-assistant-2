@@ -100,3 +100,7 @@ one that passes the calls to a program on Linux. The original stays next to it a
 
 [zoladkow](https://github.com/zoladkow) wrote the original USB bridge and DLL, worked out how the app uses the USB driver, and
 tested log export and updates on a Goggles N3.
+
+## License
+
+[GNU General Public License, version 3](LICENSE). It covers the files in this repository, not DJI's software or firmware.

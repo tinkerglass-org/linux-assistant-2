@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 # make            build the bridge and the DLL into build/
 # make container  the same in a container (Docker or Podman), without installing compilers
 # make test       run the DLL in Wine against an imitated device

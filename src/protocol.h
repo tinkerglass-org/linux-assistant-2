@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /*
  * What libusb0_dji.dll (in Wine) and dji-usb-bridge (on Linux) say to each other over 127.0.0.1.
  * Little endian. The bridge hands port and token to the program it starts, in the environment.

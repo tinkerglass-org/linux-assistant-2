@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /*
  * Data structures that the app shares with its libusb0_dji.dll. They are those of libusb-win32
  * (usb.h of libusb 0.1, packed), except that a device has 1024 bytes for its path instead of 512.

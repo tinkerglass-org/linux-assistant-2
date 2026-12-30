@@ -96,10 +96,57 @@ desktop() {
 	echo "Added to the application menu: $entry"
 }
 
+# Unpacks the packages in firmware/ to where libusb0_dji.dll looks for them, with a list of the versions
+# for each product. The app then shows these instead of the ones on DJI's server.
+firmware() {
+	local target="$WINEPREFIX/drive_c/dji-firmware" package cfg release product version date dir
+	local -A lists=()
+	for package in "$here"/firmware/*.bin; do
+		[ -e "$package" ] || continue
+		cfg=$(tar -tf "$package" 2>/dev/null | grep -xE '[a-z0-9_]+\.cfg\.sig') || cfg=
+		release=$(tar -xOf "$package" "$cfg" 2>/dev/null | LC_ALL=C grep -ao '<release version="[0-9.]*".*' | tr -d '\0') || release=
+		version=$(sed -nE '1s/^<release version="([0-9.]+)".*/\1/p' <<<"$release")
+		date=$(sed -nE '1s|.* from="([0-9]+)/([0-9]+)/([0-9]+)".*|\1-\2-\3|p' <<<"$release")
+		if [ -z "$version" ]; then
+			echo "not a firmware package, left out: $package" >&2
+			continue
+		fi
+		product=${cfg%.cfg.sig}
+		dir=$target/$product/$version
+		if [ ! -e "$dir" ] || [ "$package" -nt "$dir/$cfg" ]; then
+			echo "unpacking $product $version"
+			rm -rf "$dir" "$target/unpacking"
+			mkdir -p "$target/unpacking" "$target/$product"
+			tar -xf "$package" -C "$target/unpacking" --no-same-owner --touch
+			mv "$target/unpacking" "$dir"
+		fi
+		lists[$product]+=${lists[$product]:+,}$(printf '{"flow":"formal","product_version":"%s","release_note":{"en":"%s"},"released_time":"%s","roles":null,"sub_product_types":null}' \
+			"$version" "From the firmware folder" "$date")
+	done
+	# Whatever has no package any more goes.
+	for dir in "$target"/*/*/; do
+		[ -e "$dir" ] || continue
+		product=$(basename "$(dirname "$dir")")
+		[[ ${lists[$product]:-} == *"\"$(basename "$dir")\""* ]] || rm -rf "$dir"
+	done
+	rm -f "$target"/*/list.json
+	for product in "${!lists[@]}"; do
+		echo "[${lists[$product]}]" >"$target/$product/list.json"
+		echo "$product: the app shows the versions in $here/firmware only"
+	done
+	if [ ${#lists[@]} -gt 0 ]; then
+		# The app continues an unfinished download, even one that turned out to be damaged.
+		rm -f "$app"/DJIEngine/DJIData/firm_cache/*.sig
+	else
+		rm -rf "$target"
+	fi
+}
+
 run() {
 	[ -e "$dll" ] || { echo "DJI Assistant 2 is not installed yet." >&2; usage >&2; exit 1; }
 	[ -e "$dll.orig" ] || cp "$dll" "$dll.orig"
 	cmp -s "$here/build/libusb0_dji.dll" "$dll" || cp "$here/build/libusb0_dji.dll" "$dll"
+	firmware
 	cd "$app"
 	# The first program ends at once. The bridge has to stay until the last one has.
 	exec "$bridge" sh -c 'wine "DJI Assistant 2.exe"; wineserver -w'

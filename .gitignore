@@ -1,4 +1,6 @@
 build/
+# Firmware packages are DJI's, too
+firmware/
 # DJI's software: never commit it
 *.exe
 *.dll

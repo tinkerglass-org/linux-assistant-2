@@ -10,6 +10,7 @@ This is not a DJI product. DJI Assistant 2 itself is not included: download the 
 |---|---|
 | DJI Assistant 2 | 2.1.43 |
 | Goggles N3 | detected |
+| Versions from the firmware folder | tested up to the start of the transfer, with imitated N3 and Goggles 3 |
 | Unplugging, restarting the goggles | tested with an imitated device |
 | Other devices | not tested. Devices that connect as a serial port will not be found |
 
@@ -66,8 +67,17 @@ that folder.
 
 ### Firmware
 
-The app downloads the firmware itself and offers the versions that DJI's server lists for the device, older ones included. It has
-no way to choose a file for goggles.
+The app downloads the firmware itself and offers the versions that DJI's server lists for the device, older ones included.
+
+To install a version that DJI no longer lists, put its package into a folder `firmware` next to `dji-assistant.sh` and start the
+app. For a device with packages there, the app shows only those, and needs no internet for them. Without packages it shows DJI's
+versions again.
+
+- A package is DJI's own `V01.00.0112_zv300_dji_system.bin` (N3; `zv902` is the Goggles 3): a tar archive with `zv300.cfg.sig`
+  and the files named in it. None are included here.
+- Packages are unpacked into the Wine folder, so they take their size (200 to 300 MB) twice.
+- Nothing is bypassed: the app checks DJI's signature and the checksums, and the device decides whether it accepts an older version.
+- The app keeps every download in `DJIEngine/DJIData/firm_cache` in its folder and does not use it again. You can delete the files there.
 
 ### Network address
 
@@ -93,6 +103,8 @@ On Windows the app reaches the device through a kernel driver, which Wine cannot
 one that passes the calls to a program on Linux. The original stays next to it as `libusb0_dji.dll.orig`.
 
 - `src/libusb0_dji.c`: the DLL. It also tells the app when a device comes or goes, which Wine does not.
+- `src/firmware.c`: part of the DLL, for the firmware folder. It redirects the app's requests for the version list and the firmware
+  files to the unpacked packages, inside the app: no proxy, no certificates.
 - `src/bridge.c`: the program on Linux. It starts the app and ends with it. Only programs that it started know the token that it asks for.
 - `src/usb_abi.h`: data structures that the app and the DLL share.
 - `dji-assistant.sh setup` also removes DJI's Windows driver, which crashes Wine, and installs the Microsoft core fonts, without

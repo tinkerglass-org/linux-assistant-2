@@ -16,9 +16,9 @@ build/dji-usb-bridge: src/bridge.c src/fake.h src/protocol.h
 	@mkdir -p build
 	$(CC) $(WARNINGS) $(CFLAGS) $(USB_CFLAGS) -o $@ $< $(USB_LIBS) -lpthread
 
-build/libusb0_dji.dll: src/libusb0_dji.c src/protocol.h src/usb_abi.h
+build/libusb0_dji.dll: src/libusb0_dji.c src/firmware.c src/firmware.h src/protocol.h src/usb_abi.h
 	@mkdir -p build
-	$(MINGW_CC) $(WARNINGS) -O2 -shared -static-libgcc -s -o $@ $< -lws2_32 -luser32
+	$(MINGW_CC) $(WARNINGS) -O2 -shared -static-libgcc -s -o $@ $(filter %.c,$^) -lws2_32 -luser32
 
 build/test-dll.exe: test/test-dll.c src/usb_abi.h build/libusb0_dji.dll
 	$(MINGW_CC) $(WARNINGS) -O2 -static-libgcc -s -o $@ $< build/libusb0_dji.dll -luser32

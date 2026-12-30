@@ -7,6 +7,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include "firmware.h"
 #include "protocol.h"
 #include "usb_abi.h"
 
@@ -208,6 +209,7 @@ API void usb_init(void)
 	static LONG started;
 	if (InterlockedExchange(&started, 1))
 		return;
+	firmware_redirect();
 	HANDLE thread = CreateThread(NULL, 0, watch_devices, NULL, 0, NULL);
 	if (thread)
 		CloseHandle(thread);

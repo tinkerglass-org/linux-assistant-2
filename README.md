@@ -13,8 +13,8 @@ This is not a DJI product. DJI Assistant 2 itself is not included: download the 
 | Unplugging, restarting the goggles | tested with an imitated device |
 | Other devices | not tested. Devices that connect as a serial port will not be found |
 
-The USB part comes from an earlier version of this bridge, with which a Goggles N3 exported its log (3.5 GB) and was updated
-twice (01.00.0900 to 1000 to 1100). This version has not done either yet.
+The USB bridge is based on the one by [zoladkow](https://github.com/zoladkow), with which a Goggles N3 exported its log (3.5 GB)
+and was updated twice (01.00.0900 to 1000 to 1100). The version here has not done either yet.
 
 **A firmware update is at your own risk.** Upgrade, Refresh and Downgrade in the app all write to the device.
 
@@ -60,6 +60,24 @@ Install the app (about 3 minutes and 2.6 GB, in `~/.local/share/wineprefixes/dji
 | `cannot open the device` | The udev rule is missing, or the device was not plugged in again |
 | `cannot claim interface` | Another program is using the device, for example a browser page with WebUSB |
 
+### Firmware
+
+The app downloads the firmware itself and offers the versions that DJI's server lists for the device, older ones included. It has
+no way to choose a file for goggles.
+
+### Network address
+
+The goggles also appear as a network interface. In zoladkow's updates of the N3 the firmware went over the USB bridge, not over
+this network, so no address should be needed. But the computer did have one (192.168.60.1/24) at the time, so an update without it
+is untested. To be on the safe side, zoladkow's udev rule sets it on every connection, also when the goggles restart during an
+update. Save it as `/etc/udev/rules.d/71-dji-network.rules` (`2ca3:0020` is the N3):
+
+```
+ACTION=="add", SUBSYSTEM=="net", ATTRS{idVendor}=="2ca3", ATTRS{idProduct}=="0020", RUN+="/usr/sbin/ip address replace 192.168.60.1/24 dev $name", RUN+="/usr/sbin/ip link set dev $name up"
+```
+
+A setting for a fixed interface name does not work: the goggles have a new MAC address, and so a new name, on every connection.
+
 ## How it works
 
 ```
@@ -77,3 +95,8 @@ one that passes the calls to a program on Linux. The original stays next to it a
   which the user interface crashes.
 
 `make test` runs the DLL in Wine against an imitated device: data, timeouts, unplugging.
+
+## Credits
+
+[zoladkow](https://github.com/zoladkow) wrote the original USB bridge and DLL, worked out how the app uses the USB driver, and
+tested log export and updates on a Goggles N3.

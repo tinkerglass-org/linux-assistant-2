@@ -1,0 +1,2 @@
+# Lets the logged-in user talk to DJI devices without root.
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="2ca3", MODE="0660", TAG+="uaccess"

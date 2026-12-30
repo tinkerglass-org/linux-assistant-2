@@ -1,0 +1,7 @@
+build/
+# DJI's software: never commit it
+*.exe
+*.dll
+*.pkg
+*.sys
+*.log

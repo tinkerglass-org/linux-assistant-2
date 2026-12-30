@@ -1,6 +1,7 @@
 build/
 # Firmware packages are DJI's, too
-firmware/
+firmware/*
+!firmware/.gitkeep
 # DJI's software: never commit it
 *.exe
 *.dll

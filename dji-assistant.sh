@@ -8,6 +8,9 @@ usage() {
 		usage: dji-assistant.sh setup INSTALLER.exe   install DJI Assistant 2
 		       dji-assistant.sh                       start it
 		       dji-assistant.sh list                  show the DJI devices that Linux sees
+		       dji-assistant.sh desktop               add it to the application menu
+		       dji-assistant.sh desktop remove        take it out of the menu again
+		setup --desktop INSTALLER.exe does both setup and desktop.
 	USAGE
 }
 
@@ -18,6 +21,9 @@ export WINEDEBUG=${WINEDEBUG:--all}
 export WINEDLLOVERRIDES="winemenubuilder.exe=d"
 app="$WINEPREFIX/drive_c/Program Files (x86)/DJI Product/DJI Assistant 2 (Consumer Drones Series)"
 dll="$app/DJIEngine/libusb0_dji.dll"
+data=${XDG_DATA_HOME:-$HOME/.local/share}
+entry=$data/applications/dji-assistant-linux.desktop
+icon=$data/icons/hicolor/256x256/apps/dji-assistant-linux.png
 
 need() {
 	command -v "$1" >/dev/null || { echo "$1 is missing: install it first" >&2; exit 1; }
@@ -51,6 +57,45 @@ setup() {
 	echo "Installed. Start it with: $0"
 }
 
+# Quotes a word for the Exec line of a desktop entry.
+quote() {
+	printf '"%s"' "$(sed 's/[\\"`$]/\\\\&/g; s/%/%%/g' <<<"$1")"
+}
+
+# The icon is the PNG in the installed program.
+extract_icon() (
+	exe="$app/DJI Assistant 2.exe"
+	export LC_ALL=C
+	# Every reader reads to the end: with pipefail a closed pipe would count as an error.
+	start=$(grep -aobP '\x89PNG\r' "$exe" | sed -n '1s/:.*//p')
+	[ -n "$start" ] || exit 1
+	end=$(tail -c "+$((start + 1))" "$exe" | grep -aob IEND | sed -n '1s/:.*//p')
+	[ -n "$end" ] || exit 1
+	mkdir -p "$(dirname "$icon")"
+	head -c "$((start + end + 8))" "$exe" | tail -c "$((end + 8))" >"$icon"
+)
+
+desktop() {
+	[ -e "$dll" ] || { echo "DJI Assistant 2 is not installed yet." >&2; exit 1; }
+	local command
+	command=$(quote "$here/dji-assistant.sh")
+	[ -z "${DJI_ASSISTANT_PREFIX:-}" ] ||
+		command="env $(quote "DJI_ASSISTANT_PREFIX=$(readlink -f "$WINEPREFIX")") $command"
+	extract_icon || echo "no icon found in the program, the entry has none" >&2
+	mkdir -p "$(dirname "$entry")"
+	cat >"$entry" <<-ENTRY
+		[Desktop Entry]
+		Type=Application
+		Name=DJI Assistant 2
+		Comment=Update DJI goggles and export their logs
+		Exec=$command
+		Icon=dji-assistant-linux
+		Categories=Utility;
+		StartupWMClass=djibrowser.exe
+	ENTRY
+	echo "Added to the application menu: $entry"
+}
+
 run() {
 	[ -e "$dll" ] || { echo "DJI Assistant 2 is not installed yet." >&2; usage >&2; exit 1; }
 	[ -e "$dll.orig" ] || cp "$dll" "$dll.orig"
@@ -66,6 +111,17 @@ need wineserver
 case "${1:-run} $#" in
 "run "[01]) run ;;
 "setup 2") mkdir -p "$(dirname "$WINEPREFIX")"; setup "$2" ;;
+"setup 3")
+	[ "$2" = --desktop ] || { usage >&2; exit 2; }
+	mkdir -p "$(dirname "$WINEPREFIX")"
+	setup "$3"
+	desktop
+	;;
+"desktop 1") desktop ;;
+"desktop 2")
+	[ "$2" = remove ] || { usage >&2; exit 2; }
+	rm -f "$entry" "$icon"
+	;;
 "list 1") exec "$bridge" --list ;;
 *) usage >&2; exit 2 ;;
 esac

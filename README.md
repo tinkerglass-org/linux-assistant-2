@@ -45,13 +45,17 @@ Install the app (about 3 minutes and 2.6 GB, in `~/.local/share/wineprefixes/dji
 ./dji-assistant.sh setup "DJI Assistant 2(Consumer Drones Series) 2.1.43.exe"
 ```
 
+With `setup --desktop` it is added to the application menu, too. `./dji-assistant.sh desktop` does that later (also after moving
+this folder), and `./dji-assistant.sh desktop remove` takes it out again.
+
 ## Use
 
 ```sh
 ./dji-assistant.sh
 ```
 
-`DJI_ASSISTANT_PREFIX` selects another folder for the installation. To uninstall, delete that folder.
+`DJI_ASSISTANT_PREFIX` selects another folder for the installation. To uninstall, run `./dji-assistant.sh desktop remove` and delete
+that folder.
 
 | Problem | |
 |---|---|
